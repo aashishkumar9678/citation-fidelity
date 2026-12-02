@@ -19,6 +19,75 @@ line and writes a CSV with one row per citation.
 
 ---
 
+## Results
+
+30 topics × 4 setups × 2 models = 240 generated passages and 1,151 citations.
+**Fabricated** = the cited paper does not exist. **CSP** (citation-support
+precision, the main outcome) = the paper exists **and** its abstract supports
+the claim. Both are shares of the citations that could be checked (`n`).
+
+| Setup | 3B: n | 3B: fabricated | 3B: CSP [95% CI] | 1.5B: n | 1.5B: fabricated | 1.5B: CSP [95% CI] |
+|---|---|---|---|---|---|---|
+| No retrieval | 181 | 76.8% | 2.2% [0.9, 5.5] | 75 | 88.0% | 1.3% [0.2, 7.2] |
+| BM25 | 61 | 0.0% | 21.3% [12.9, 33.1] | 82 | 3.7% | 15.9% [9.5, 25.3] |
+| Dense | 38 | 2.6% | 15.8% [7.4, 30.4] | 108 | 6.5% | 8.3% [4.4, 15.1] |
+| Dense + reranker | 38 | 2.6% | 15.8% [7.4, 30.4] | 87 | 4.6% | 16.1% [9.8, 25.2] |
+
+- **Retrieval almost eliminates invented papers:** fabrication falls from
+  77% (3B) and 88% (1.5B) to 0–7%.
+- **Every retrieval setup improves CSP significantly** over no retrieval, for
+  both models (3B: p < 0.001; 1.5B: p ≤ 0.04, two-proportion z-test).
+- **A real reference is not a correct one:** even with retrieval, only about 1
+  citation in 6 is supported by the cited abstract.
+- **Without retrieval, years are wrong too:** 38% (3B) and 89% (1.5B) of the
+  real papers cited carry the wrong year.
+- **Formatting failures limit what can be checked:** the 1.5B model left
+  52–64% of its retrieval markers without a reference entry, and the 3B model
+  often copied the paper list instead of writing (see Known limitations).
+
+Full tables: `results/<run>/main_results.csv` and `per_subfield.csv`; every
+citation: `results/<run>/citations.csv`; all of it visually:
+`results/dashboard.html`.
+
+---
+
+## How it works
+
+```
+data/topics.json (30 topics)
+      │
+      ▼
+src/run_study.py  ── for each setup × topic ──────────────────────────────┐
+      │                                                                   │
+      ├─ Retriever.retrieve()      src/retrieval.py                       │
+      │     none | BM25 | dense (MiniLM) | dense top-50 → cross-encoder   │
+      │     → 10 papers from the 3,000-paper corpus                       │
+      ├─ build_prompt() + HFGenerator   src/generate.py                   │
+      │     Qwen2.5 writes a paragraph with [n] markers + REFERENCES      │
+      ├─ parse_passage()           src/parse_citations.py                 │
+      │     → one (claim, reference) row per citation                     │
+      └─ verify_citation()         src/verify.py                          │
+            exists?   corpus → OpenAlex → Crossref (title match ≥ 87)     │
+            supports? SupportChecker: NLI on each abstract sentence       │
+      ▼                                                                   │
+results/<run>/citations.csv, generations.csv  ◄───────────────────────────┘
+      ▼
+src/analyze.py  → main_results.csv, per_subfield.csv, figure_main.png
+src/dashboard.py → results/dashboard.html
+```
+
+| Role | Model | Set in |
+|---|---|---|
+| Writes the passages | `Qwen/Qwen2.5-3B-Instruct`, and `Qwen/Qwen2.5-1.5B-Instruct` via `--model` | `GENERATOR_MODEL` |
+| Dense retrieval | `sentence-transformers/all-MiniLM-L6-v2` | `EMBEDDING_MODEL` |
+| Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` | `RERANKER_MODEL` |
+| Support check | `cross-encoder/nli-deberta-v3-base` | `NLI_MODEL` |
+| Keyword retrieval | BM25 (`rank_bm25`, an algorithm, not a model) | — |
+
+All settings are in `config.py`; each run copies them into its `config.json`.
+
+---
+
 ## What is already in this repository
 
 You do not need to download or build anything to look at the results:
@@ -145,6 +214,8 @@ models or network:
 python src/run_study.py --arm all --backend mock --verify offline --limit 2 --run-id smoke
 ```
 
+This writes `results/smoke/`, which you can delete afterwards.
+
 All commands from here on are identical on every system. Run them from the
 project folder with the environment active.
 
@@ -159,6 +230,14 @@ python src/dashboard.py --run results/final_3b results/final_1_5b
 
 Then open `results/dashboard.html` in a browser (double-click it in File
 Explorer or Finder).
+
+To reproduce the verification of a finished run from its saved passages (no
+GPU, no API key; lookups come from `data/cache/`, models from Hugging Face):
+
+```
+python src/run_study.py --arm all --backend hf --verify live --run-id final_3b --reverify
+python src/analyze.py --run results/final_3b
+```
 
 ---
 
