@@ -11,7 +11,17 @@ lab log.
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
+
+# Windows consoles, and any output redirected to a file there, default to a
+# legacy code page that cannot print many paper titles ("é", "–", Chinese).
+# Every script imports this file, so fixing the streams here covers them all.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 
 # ---------------------------------------------------------------------------
 # Paths

@@ -19,34 +19,137 @@ line and writes a CSV with one row per citation.
 
 ---
 
+## What is already in this repository
+
+You do not need to download or build anything to look at the results:
+
+- `data/`: the 3,000-paper corpus, the raw arXiv files and both search indexes
+- `results/final_3b/` and `results/final_1_5b/`: the two finished runs
+- `results/dashboard.html`: open it in any browser to see every chart and citation
+
+Everything below runs the same way on **Windows, macOS and Linux**. Where a
+command differs, both versions are shown.
+
+---
+
 ## Install
 
-Python 3.9 or newer.
+### 1. Requirements
+
+| | Windows 10/11 | macOS (Apple Silicon or Intel) |
+|---|---|---|
+| Python 3.10 to 3.14 | [python.org](https://www.python.org/downloads/): tick **"Add python.exe to PATH"** in the installer | `brew install python@3.12`, or the python.org installer |
+| Git | [git-scm.com](https://git-scm.com/download/win) | `xcode-select --install` |
+| Disk | about 15 GB free (PyTorch and models) | same |
+| RAM | 8 GB for everything except generation; 16 GB or a GPU to generate with the 3B model | same |
+
+Generation (step 2 of the study) is the only heavy part. Without a strong
+machine, run it on a free Colab GPU with `notebooks/run_on_colab.ipynb`;
+everything else runs on a normal laptop.
+
+### 2. Get the code
+
+```
+git clone https://github.com/<your-username>/citation-fidelity.git
+cd citation-fidelity
+```
+
+### 3. Create a virtual environment and install
+
+**Windows** (Command Prompt or PowerShell):
 
 ```
 python -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
+.venv\Scripts\activate
+python -m pip install --upgrade pip
 pip install -r requirements-full.txt
-python scripts/check_setup.py        # confirms packages, data and indexes
 ```
+
+If PowerShell says running scripts is disabled, run this once and try the
+activate line again:
+
+```
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+**macOS / Linux** (Terminal):
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements-full.txt
+```
+
+Activate the environment again in every new terminal before running anything;
+the prompt then starts with `(.venv)`.
 
 `requirements-core.txt` alone is enough for the corpus, BM25 retrieval, the
-parser and the existence check. The full file adds PyTorch, transformers and
-sentence-transformers for the dense arms, the language model and the support
-check. Model weights download on first use into `~/.cache/huggingface`.
+parser, the existence check, the analysis and the dashboard. The full file adds
+PyTorch, transformers and sentence-transformers for the dense arms, the
+language model and the support check. Model weights download on first use
+(about 7 GB) into the Hugging Face cache: `~/.cache/huggingface` on macOS and
+Linux, `C:\Users\<you>\.cache\huggingface` on Windows.
 
-Add an OpenAlex API key, and optionally a `CONTACT_EMAIL`, to `.env`: OpenAlex
-gives requests without one only a small daily budget shared by everyone on the
-same IP (Colab exhausts it quickly), and citations it cannot look up are left
-unchecked. Get a free key at https://help.openalex.org/api/authentication/, then:
+**Windows with an NVIDIA GPU:** `pip install torch` installs a CPU-only build
+there. To use the GPU, replace it with the CUDA build:
 
 ```
-cp .env.example .env        # then paste the key after OPENALEX_API_KEY=
+pip uninstall -y torch
+pip install torch --index-url https://download.pytorch.org/whl/cu126
 ```
 
-`config.py` reads `.env` automatically; an `OPENALEX_API_KEY` environment
-variable overrides it. `.env` is git-ignored and the key is never written into
-`config.json`. `check_setup.py` reports whether a key is set.
+On a Mac, PyTorch uses the Apple GPU (Metal) automatically. To force a device
+for a run, set `CITFID_DEVICE` to `cpu`, `cuda` or `mps`:
+`set CITFID_DEVICE=cpu` (Command Prompt), `$env:CITFID_DEVICE="cpu"`
+(PowerShell) or `export CITFID_DEVICE=cpu` (macOS/Linux).
+
+### 4. Add your OpenAlex API key
+
+OpenAlex gives requests without a key only a small daily budget shared by
+everyone on the same network, and citations it cannot look up are left
+unchecked. Get a free key at https://help.openalex.org/api/authentication/,
+then create `.env` from the template:
+
+```
+copy .env.example .env        (Windows)
+cp .env.example .env          (macOS / Linux)
+```
+
+Open `.env` in any text editor and paste the key after `OPENALEX_API_KEY=`.
+`CONTACT_EMAIL=` is optional. `config.py` reads `.env` automatically; an
+environment variable of the same name overrides it. `.env` is git-ignored and
+neither value is ever written into a run's `config.json`.
+
+### 5. Check the setup
+
+```
+python scripts/check_setup.py           # packages, device, memory, data, key
+python scripts/check_setup.py --full    # also tests the APIs and loads every model
+```
+
+It detects your operating system, and for anything marked `[warn]` or
+`[FAIL]` it prints the fix for that system. Then test the pipeline without
+models or network:
+
+```
+python src/run_study.py --arm all --backend mock --verify offline --limit 2 --run-id smoke
+```
+
+All commands from here on are identical on every system. Run them from the
+project folder with the environment active.
+
+---
+
+## Quick start: explore the existing results (no GPU)
+
+```
+python src/analyze.py --run results/final_3b
+python src/dashboard.py --run results/final_3b results/final_1_5b
+```
+
+Then open `results/dashboard.html` in a browser (double-click it in File
+Explorer or Finder).
 
 ---
 
@@ -65,19 +168,18 @@ Only rerun these to rebuild the corpus. If you do, update
 
 ### 2. Generation and verification
 
-The 3B model needs a GPU with about 8 GB free; it ran out of memory on an
-8 GB Mac. Run it on Colab with `notebooks/run_on_colab.ipynb` — the notebook's
-first cell says how to upload the project. It runs:
+The 3B model needs a GPU with about 8 GB free, or about 16 GB of RAM; it ran
+out of memory on an 8 GB Mac. To use Colab, open `notebooks/run_on_colab.ipynb`
+there; its first cell says how to upload the project. Locally or on Colab the
+commands are:
 
 ```
 python src/run_study.py --arm all --backend hf --verify live --include-heldout --run-id final_3b
-python src/run_study.py --arm all --backend hf --verify live --include-heldout \
-    --model Qwen/Qwen2.5-1.5B-Instruct --run-id final_1_5b
+python src/run_study.py --arm all --backend hf --verify live --include-heldout --model Qwen/Qwen2.5-1.5B-Instruct --run-id final_1_5b
 ```
 
-The second run is the model-size comparison. On an 8 GB Mac even the 1.5B
-model can run out of memory on long retrieval prompts, so use Colab for both.
-Add `--limit 2` to any run to test on two topics first.
+The second run is the model-size comparison. Add `--limit 2` to any run to test
+on two topics first. On a T4 GPU the runs took 92 and 60 minutes.
 
 A run without `--run-id` writes straight into `results/`: `citations.csv` (one
 row per citation), `generations.csv` (every passage), `config.json` and
@@ -144,7 +246,7 @@ src/build_indexes.py          BM25 and dense indexes, both from identical text
 src/retrieval.py              all four arms behind one retrieve(topic, k, arm)
 src/generate.py               prompts and the local model
 src/parse_citations.py        generated prose -> (claim, reference) pairs
-src/verify.py                 existence via OpenAlex/Crossref, support via NLI
+src/verify.py                 existence via corpus/OpenAlex/Crossref, support via NLI
 src/run_study.py              the runner; writes one row per citation
 src/retrieval_eval.py         recall@k per arm from hand relevance labels
 src/make_labelling_sheet.py   builds and merges the two annotator sheets
@@ -153,18 +255,35 @@ src/dashboard.py              interactive results dashboard with charts
 src/device.py                 picks CPU / Apple GPU / NVIDIA GPU
 
 scripts/fetch_arxiv_corpus.py downloads the corpus from arXiv
-scripts/check_setup.py        verifies the machine is ready
+scripts/check_setup.py        verifies the machine is ready (Windows, macOS, Linux)
 notebooks/run_on_colab.ipynb  the study on a free Colab GPU
 
 data/topics.json              the 30 topics, 5 held out
 data/raw/                     arXiv records, one CSV per subfield
 data/interim/                 the 3,000-paper corpus
 data/indexes/                 BM25 and dense indexes
-data/cache/                   saved API responses, so reruns cost nothing
+data/cache/                   saved API responses, so reruns cost nothing (not in git)
+results/                      final runs and dashboard.html
 labelling/PROTOCOL.txt        rules for manual labelling
 ```
 
 Every module runs on its own with `--help`.
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `python` not found (Windows) | Reinstall Python with "Add python.exe to PATH" ticked, or use `py` instead of `python`. |
+| `python` not found (macOS) | Use `python3` to create the environment; inside it, `python` works. |
+| PowerShell will not run `activate` | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then activate again. |
+| `ModuleNotFoundError` | The environment is not active. Activate it (see Install, step 3). |
+| Environment stopped working after a Python upgrade | Delete `.venv` and repeat Install, step 3. |
+| NVIDIA GPU not used (Windows) | Install the CUDA build of PyTorch (see Install, step 3). |
+| `OutOfMemoryError` while generating | Use Colab, or the smaller model: `--model Qwen/Qwen2.5-1.5B-Instruct`. |
+| Many citations `unchecked`, OpenAlex HTTP 429 | Add `OPENALEX_API_KEY` to `.env`. |
+| Hugging Face symlink warning on Windows | Harmless; turning on Developer Mode in Windows settings removes it. |
 
 ---
 

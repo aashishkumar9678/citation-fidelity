@@ -1,5 +1,6 @@
 """
-Verify the machine is ready before you run anything real.
+Verify the machine is ready before you run anything real. Works on Windows,
+macOS and Linux, and prints the fix for your system when something is wrong.
 
     python scripts/check_setup.py          # packages, device, project files
     python scripts/check_setup.py --full   # also test the network and load models
@@ -7,54 +8,134 @@ Verify the machine is ready before you run anything real.
 Run the plain version first. If anything is red, fix it before going further --
 every failure here becomes a much more confusing failure later in the pipeline.
 
-Run --full once the night before a demo: it downloads every model and warms the
-API cache, so the demo itself runs fast and offline-ish.
+Run --full once before a demo: it downloads every model and warms the API
+cache, so the demo itself runs fast.
 """
 
 from __future__ import annotations
 
 import argparse
 import importlib
+import os
 import platform
+import shutil
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
 OK, BAD, WARN = "  [ok]  ", "  [FAIL]", "  [warn]"
+
+SYSTEM = platform.system()            # "Windows", "Darwin" (macOS) or "Linux"
+IS_WIN, IS_MAC = SYSTEM == "Windows", SYSTEM == "Darwin"
+
+# Shell commands differ by OS; every hint below picks the right one.
+ACTIVATE = r".venv\Scripts\activate" if IS_WIN else "source .venv/bin/activate"
+COPY_ENV = "copy .env.example .env" if IS_WIN else "cp .env.example .env"
+PYTHON = "python" if IS_WIN else "python3"
+
+MIN_PY, MAX_TESTED_PY = (3, 10), (3, 14)
 
 
 def check_python() -> bool:
     v = sys.version_info
-    ok = v >= (3, 10)
-    print(f"{OK if ok else BAD} Python {v.major}.{v.minor}.{v.micro}")
+    ok = v[:2] >= MIN_PY
+    print(f"{OK if ok else BAD} Python {v.major}.{v.minor}.{v.micro} ({sys.executable})")
     if not ok:
-        print("         Need 3.10 or newer. On macOS: brew install python@3.12")
+        if IS_WIN:
+            print("         Need 3.10 or newer. Install Python 3.12 from python.org")
+            print("         and tick 'Add python.exe to PATH' in the installer.")
+        elif IS_MAC:
+            print("         Need 3.10 or newer: brew install python@3.12")
+        else:
+            print("         Need 3.10 or newer: sudo apt install python3.12 python3.12-venv")
+    elif v[:2] > MAX_TESTED_PY:
+        print(f"{WARN} Newer than {MAX_TESTED_PY[0]}.{MAX_TESTED_PY[1]}, the newest "
+              "version tested; PyTorch may not support it yet.")
     return ok
 
 
 def check_platform() -> None:
-    print(f"{OK} {platform.system()} {platform.release()} on {platform.machine()}")
-    if platform.system() == "Darwin" and platform.machine() != "arm64":
-        print("         ! Running under Rosetta (x86_64). The Apple GPU will not")
-        print("           be used. Reinstall Python natively for arm64.")
+    name = {"Darwin": "macOS", "Windows": "Windows"}.get(SYSTEM, SYSTEM)
+    release = platform.mac_ver()[0] if IS_MAC else platform.release()
+    print(f"{OK} {name} {release} on {platform.machine()}")
+    if IS_MAC and platform.machine() != "arm64" and "arm" in platform.processor().lower():
+        print("         ! Python is running under Rosetta (x86_64), so the Apple")
+        print("           GPU will not be used. Install a native arm64 Python.")
+
+
+def check_venv() -> None:
+    in_venv = sys.prefix != getattr(sys, "base_prefix", sys.prefix)
+    if in_venv:
+        print(f"{OK} virtual environment active")
+    else:
+        print(f"{WARN} no virtual environment active. Create and activate one:")
+        print(f"         {PYTHON} -m venv .venv")
+        print(f"         {ACTIVATE}")
+        if IS_WIN:
+            print("         (PowerShell refusing to run the script? Once, run:")
+            print("          Set-ExecutionPolicy -Scope CurrentUser RemoteSigned)")
+
+
+def total_ram_gb() -> float | None:
+    try:
+        if IS_WIN:
+            import ctypes
+
+            class MemoryStatus(ctypes.Structure):
+                _fields_ = [("dwLength", ctypes.c_ulong),
+                            ("dwMemoryLoad", ctypes.c_ulong),
+                            ("ullTotalPhys", ctypes.c_ulonglong),
+                            ("ullAvailPhys", ctypes.c_ulonglong),
+                            ("ullTotalPageFile", ctypes.c_ulonglong),
+                            ("ullAvailPageFile", ctypes.c_ulonglong),
+                            ("ullTotalVirtual", ctypes.c_ulonglong),
+                            ("ullAvailVirtual", ctypes.c_ulonglong),
+                            ("sullAvailExtendedVirtual", ctypes.c_ulonglong)]
+
+            stat = MemoryStatus()
+            stat.dwLength = ctypes.sizeof(MemoryStatus)
+            ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat))
+            return stat.ullTotalPhys / 1e9
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9
+    except Exception:                                # noqa: BLE001
+        return None
+
+
+def check_resources() -> None:
+    print("\nMemory and disk")
+    ram = total_ram_gb()
+    if ram is None:
+        print(f"{WARN} could not read total memory")
+    elif ram >= 16:
+        print(f"{OK} {ram:.0f} GB RAM")
+    else:
+        print(f"{WARN} {ram:.0f} GB RAM. Enough for corpus, BM25, analysis and the")
+        print("         dashboard; generating with the 3B model needs about 16 GB")
+        print("         or a GPU. Use notebooks/run_on_colab.ipynb for generation.")
+
+    free = shutil.disk_usage(Path.home()).free / 1e9
+    print(f"{OK if free >= 15 else WARN} {free:.0f} GB free disk"
+          + ("" if free >= 15 else " - models and PyTorch need about 15 GB"))
 
 
 def check_packages() -> tuple[bool, bool]:
     core = ["pandas", "numpy", "requests", "matplotlib", "rank_bm25", "rapidfuzz"]
     heavy = ["torch", "transformers", "sentence_transformers"]
-    optional = ["bibtexparser", "faiss"]
+    optional = ["bibtexparser"]
 
     core_ok = True
     print("\nCore packages")
     for name in core:
         try:
             m = importlib.import_module(name)
-            ver = getattr(m, "__version__", "")
-            print(f"{OK} {name} {ver}")
+            print(f"{OK} {name} {getattr(m, '__version__', '')}")
         except ImportError:
             print(f"{BAD} {name} is missing")
             core_ok = False
+    if not core_ok:
+        print("         pip install -r requirements-core.txt")
 
     heavy_ok = True
     print("\nModel packages (needed for the dense arms and the support check)")
@@ -65,6 +146,8 @@ def check_packages() -> tuple[bool, bool]:
         except ImportError:
             print(f"{BAD} {name} is missing")
             heavy_ok = False
+    if not heavy_ok:
+        print("         pip install -r requirements-full.txt")
 
     print("\nOptional")
     for name in optional:
@@ -72,9 +155,7 @@ def check_packages() -> tuple[bool, bool]:
             m = importlib.import_module(name)
             print(f"{OK} {name} {getattr(m, '__version__', '')}")
         except ImportError:
-            note = ("BibTeX exports cannot be read" if name == "bibtexparser"
-                    else "dense search falls back to NumPy, same results")
-            print(f"{WARN} {name} not installed - {note}")
+            print(f"{WARN} {name} not installed - BibTeX exports cannot be read")
 
     return core_ok, heavy_ok
 
@@ -94,22 +175,30 @@ def check_device() -> None:
         print("         Everything still works, just slower.")
         try:
             import torch
-            if getattr(torch.backends, "mps", None) is not None:
-                if not torch.backends.mps.is_built():
-                    print("         This PyTorch build has no Metal support.")
-                    print("         pip install --upgrade --force-reinstall torch")
         except ImportError:
-            pass
-    elif dev == "mps":
+            return
+        # An NVIDIA card with a CPU-only PyTorch is the usual Windows/Linux
+        # trap: plain "pip install torch" there installs the CPU build.
+        if not IS_MAC and shutil.which("nvidia-smi") and not torch.cuda.is_available():
+            print(f"{WARN} An NVIDIA GPU is present but this PyTorch is CPU-only"
+                  f" (torch {torch.__version__}). Reinstall the CUDA build:")
+            print("         pip uninstall -y torch")
+            print("         pip install torch --index-url "
+                  "https://download.pytorch.org/whl/cu126")
+        if IS_MAC and getattr(torch.backends, "mps", None) is not None \
+                and not torch.backends.mps.is_built():
+            print("         This PyTorch build has no Metal support:")
+            print("         pip install --upgrade --force-reinstall torch")
+    else:
         # A tiny real computation: is_available() can be true while the first
         # actual operation fails on a broken install.
         try:
             import torch
-            x = torch.ones(3, 3, device="mps") @ torch.ones(3, 3, device="mps")
+            x = torch.ones(3, 3, device=dev) @ torch.ones(3, 3, device=dev)
             assert float(x[0][0]) == 3.0
-            print(f"{OK} Metal matmul works")
+            print(f"{OK} test computation on {dev} works")
         except Exception as e:                       # noqa: BLE001
-            print(f"{BAD} Metal present but a test computation failed: {e}")
+            print(f"{BAD} {dev} present but a test computation failed: {e}")
 
 
 def check_project() -> bool:
@@ -117,36 +206,37 @@ def check_project() -> bool:
     import config
 
     ok = True
-    for label, path in [
-        ("topics", config.TOPICS_FILE),
-        ("raw exports dir", config.RAW_DIR),
-    ]:
+    for label, path in [("topics", config.TOPICS_FILE),
+                        ("raw exports dir", config.RAW_DIR)]:
         exists = path.exists()
-        print(f"{OK if exists else BAD} {label}: {path}")
+        print(f"{OK if exists else BAD} {label}: {path.relative_to(ROOT)}")
         ok = ok and exists
 
     n_raw = len(list(config.RAW_DIR.glob("*.csv"))) + \
         len(list(config.RAW_DIR.glob("*.bib")))
     print(f"{OK if n_raw else WARN} {n_raw} export file(s) in data/raw/")
 
-    for label, path in [
-        ("corpus", config.CORPUS_JSONL),
-        ("bm25 index", config.INDEX_DIR / "bm25.pkl"),
-        ("dense index", config.INDEX_DIR / "dense.npy"),
+    for label, path, fix in [
+        ("corpus", config.CORPUS_JSONL, "python src/prepare_corpus.py"),
+        ("bm25 index", config.INDEX_DIR / "bm25.pkl", "python src/build_indexes.py"),
+        ("dense index", config.INDEX_DIR / "dense.npy", "python src/build_indexes.py"),
     ]:
-        print(f"{OK if path.exists() else WARN} {label}: "
-              f"{'built' if path.exists() else 'not built yet'}")
+        built = path.exists()
+        print(f"{OK if built else WARN} {label}: "
+              + ("built" if built else f"not built yet - run: {fix}"))
 
-    print(f"{OK if config.CONTACT_EMAIL else WARN} CONTACT_EMAIL "
-          f"{'is set' if config.CONTACT_EMAIL else 'not set in .env (optional)'}")
-
+    env = ROOT / ".env"
+    if not env.exists():
+        print(f"{WARN} no .env file. Create it, then paste your key into it:")
+        print(f"         {COPY_ENV}")
     if config.OPENALEX_API_KEY:
         print(f"{OK} OPENALEX_API_KEY is set")
     else:
-        print(f"{WARN} OPENALEX_API_KEY is not set")
-        print("         Copy .env.example to .env and paste a free key from")
-        print("         https://help.openalex.org/api/authentication/ ; without one,")
-        print("         many citations come back unchecked.")
+        print(f"{WARN} OPENALEX_API_KEY is not set. Get a free key at")
+        print("         https://help.openalex.org/api/authentication/ and put it in")
+        print("         .env; without one, many citations come back unchecked.")
+    print(f"{OK if config.CONTACT_EMAIL else WARN} CONTACT_EMAIL "
+          + ("is set" if config.CONTACT_EMAIL else "not set in .env (optional)"))
 
     return ok
 
@@ -154,16 +244,24 @@ def check_project() -> bool:
 def check_network() -> None:
     print("\nScholarly APIs (needed for --verify live)")
     import requests
-    for name, url in [
-        ("OpenAlex", "https://api.openalex.org/works?search=attention&per-page=1"),
-        ("Crossref", "https://api.crossref.org/works?query.bibliographic=attention&rows=1"),
+
+    import config
+    key = {"api_key": config.OPENALEX_API_KEY} if config.OPENALEX_API_KEY else {}
+    for name, url, params in [
+        ("OpenAlex", "https://api.openalex.org/works",
+         {"search": "attention", "per-page": 1, **key}),
+        ("Crossref", "https://api.crossref.org/works",
+         {"query.bibliographic": "attention", "rows": 1}),
     ]:
         try:
-            r = requests.get(url, timeout=25)
+            r = requests.get(url, params=params, timeout=25)
             print(f"{OK if r.status_code == 200 else BAD} {name}: HTTP {r.status_code}")
+            if r.status_code == 429:
+                print("         Daily limit reached. Add an OPENALEX_API_KEY to .env.")
         except Exception as e:                       # noqa: BLE001
             print(f"{BAD} {name}: {type(e).__name__}")
-            print("         Live verification will not work without this.")
+            print("         Live verification will not work without this. Check")
+            print("         the internet connection, proxy or firewall.")
 
 
 def check_models() -> None:
@@ -218,6 +316,8 @@ def main() -> None:
 
     py_ok = check_python()
     check_platform()
+    check_venv()
+    check_resources()
     core_ok, heavy_ok = check_packages()
     check_device()
     proj_ok = check_project()
@@ -231,10 +331,12 @@ def main() -> None:
     if py_ok and core_ok and proj_ok:
         print("Ready. Test the study on two topics:")
         print("  python src/run_study.py --arm all --backend hf --verify live --limit 2")
+        print("Or check the plumbing without models or network:")
+        print("  python src/run_study.py --arm all --backend mock --verify offline --limit 2 --run-id smoke")
         if not heavy_ok:
             print("\n(Model packages missing, so only the 'none' and 'bm25'")
-            print(" arms will run. Install torch + sentence-transformers for")
-            print(" the dense arms and the support check.)")
+            print(" arms will run. Install requirements-full.txt for the dense")
+            print(" arms and the support check.)")
     else:
         print("Fix the [FAIL] lines above before continuing.")
     print("=" * 62)
