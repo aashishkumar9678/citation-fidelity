@@ -1,0 +1,18 @@
+# Full requirements - needed only for the complete experiment:
+# the dense retrieval arms, the cross-encoder reranker, a local language
+# model writing the passages, and the NLI support check.
+#
+# This pulls in PyTorch, roughly 2 GB, plus about 7 GB of model weights
+# downloaded on first use. Install requirements-core.txt first.
+
+-r requirements-core.txt
+
+torch>=2.0
+transformers>=4.35
+sentence-transformers>=2.2
+
+# Optional speed-up for dense search. At 5,000 papers a plain NumPy dot
+# product already takes about a millisecond, so skipping this changes
+# nothing but speed, and it is a common source of build failures.
+# Leave it commented out unless you have a reason.
+# faiss-cpu>=1.7

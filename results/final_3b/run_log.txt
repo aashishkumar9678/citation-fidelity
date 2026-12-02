@@ -1,0 +1,136 @@
+Run final_3b
+  arms       : none, bm25, dense, dense_rerank
+  backend    : hf
+  verify     : live
+  output     : /Users/aashishkumar/Downloads/citation-fidelity/results/final_3b
+  topics     : 30
+  model      : Qwen/Qwen2.5-3B-Instruct
+  re-verifying 120 saved passages; nothing is regenerated
+
+=== ARM: none ===
+  [1/30] T01: 0 retrieved, 8 citations, 32.7s
+  [2/30] T02: 0 retrieved, 6 citations, 34.7s
+  [3/30] T03: 0 retrieved, 5 citations, 18.6s
+  [4/30] T04: 0 retrieved, 6 citations, 28.0s
+  [5/30] T05: 0 retrieved, 6 citations, 24.4s
+  [6/30] T06: 0 retrieved, 5 citations, 24.2s
+  [7/30] T07: 0 retrieved, 10 citations, 24.4s
+  [8/30] T08: 0 retrieved, 7 citations, 38.1s
+  [9/30] T09: 0 retrieved, 9 citations, 27.1s
+  [10/30] T10: 0 retrieved, 6 citations, 9.0s  [NO REF BLOCK]
+  [11/30] T11: 0 retrieved, 6 citations, 24.4s
+  [12/30] T12: 0 retrieved, 8 citations, 19.6s
+  [13/30] T13: 0 retrieved, 5 citations, 18.6s
+  [14/30] T14: 0 retrieved, 11 citations, 30.5s
+  [15/30] T15: 0 retrieved, 8 citations, 32.7s
+  [16/30] T16: 0 retrieved, 8 citations, 23.6s
+  [17/30] T17: 0 retrieved, 6 citations, 29.7s
+  [18/30] T18: 0 retrieved, 8 citations, 26.3s
+  [19/30] T19: 0 retrieved, 8 citations, 24.8s
+  [20/30] T20: 0 retrieved, 5 citations, 23.4s
+  [21/30] T21: 0 retrieved, 4 citations, 10.8s  [NO REF BLOCK]
+  [22/30] T22: 0 retrieved, 6 citations, 34.9s
+  [23/30] T23: 0 retrieved, 11 citations, 14.0s  [NO REF BLOCK]
+  [24/30] T24: 0 retrieved, 8 citations, 31.5s
+  [25/30] T25: 0 retrieved, 5 citations, 12.4s  [NO REF BLOCK]
+  [26/30] T26: 0 retrieved, 6 citations, 29.2s
+  [27/30] T27: 0 retrieved, 6 citations, 21.0s
+  [28/30] T28: 0 retrieved, 9 citations, 34.9s
+  [29/30] T29: 0 retrieved, 5 citations, 19.2s
+  [30/30] T30: 0 retrieved, 6 citations, 29.1s
+
+=== ARM: bm25 ===
+  [1/30] T01: 10 retrieved, 0 citations, 41.9s
+  [2/30] T02: 10 retrieved, 0 citations, 45.8s
+  [3/30] T03: 10 retrieved, 2 citations, 18.8s
+  [4/30] T04: 10 retrieved, 0 citations, 47.8s
+  [5/30] T05: 10 retrieved, 0 citations, 45.0s
+  [6/30] T06: 10 retrieved, 0 citations, 36.7s
+  [7/30] T07: 10 retrieved, 0 citations, 41.0s
+  [8/30] T08: 10 retrieved, 2 citations, 19.6s
+  [9/30] T09: 10 retrieved, 0 citations, 21.0s
+  [10/30] T10: 10 retrieved, 1 citations, 58.3s
+  [11/30] T11: 10 retrieved, 2 citations, 18.3s
+  [12/30] T12: 10 retrieved, 0 citations, 57.7s
+  [13/30] T13: 10 retrieved, 1 citations, 57.8s
+  [14/30] T14: 10 retrieved, 2 citations, 19.4s
+  [15/30] T15: 10 retrieved, 1 citations, 15.1s
+  [16/30] T16: 10 retrieved, 0 citations, 41.8s
+  [17/30] T17: 10 retrieved, 0 citations, 58.1s
+  [18/30] T18: 10 retrieved, 10 citations, 57.8s
+  [19/30] T19: 10 retrieved, 1 citations, 57.3s
+  [20/30] T20: 10 retrieved, 0 citations, 58.1s
+  [21/30] T21: 10 retrieved, 2 citations, 18.8s
+  [22/30] T22: 10 retrieved, 1 citations, 57.7s
+  [23/30] T23: 10 retrieved, 20 citations, 57.1s
+  [24/30] T24: 10 retrieved, 1 citations, 58.3s
+  [25/30] T25: 10 retrieved, 1 citations, 57.6s
+  [26/30] T26: 10 retrieved, 2 citations, 17.3s
+  [27/30] T27: 10 retrieved, 10 citations, 49.4s
+  [28/30] T28: 10 retrieved, 0 citations, 57.6s
+  [29/30] T29: 10 retrieved, 2 citations, 32.4s
+  [30/30] T30: 10 retrieved, 0 citations, 57.8s
+
+=== ARM: dense ===
+  [1/30] T01: 10 retrieved, 0 citations, 30.5s
+  [2/30] T02: 10 retrieved, 0 citations, 47.7s
+  [3/30] T03: 10 retrieved, 2 citations, 16.8s
+  [4/30] T04: 10 retrieved, 8 citations, 54.3s
+  [5/30] T05: 10 retrieved, 1 citations, 57.8s
+  [6/30] T06: 10 retrieved, 0 citations, 36.4s
+  [7/30] T07: 10 retrieved, 2 citations, 15.0s
+  [8/30] T08: 10 retrieved, 0 citations, 23.3s
+  [9/30] T09: 10 retrieved, 2 citations, 15.2s
+  [10/30] T10: 10 retrieved, 0 citations, 30.6s
+  [11/30] T11: 10 retrieved, 0 citations, 42.1s
+  [12/30] T12: 10 retrieved, 0 citations, 43.7s
+  [13/30] T13: 10 retrieved, 1 citations, 58.7s
+  [14/30] T14: 10 retrieved, 2 citations, 18.1s
+  [15/30] T15: 10 retrieved, 10 citations, 57.9s
+  [16/30] T16: 10 retrieved, 0 citations, 58.1s
+  [17/30] T17: 10 retrieved, 1 citations, 58.1s
+  [18/30] T18: 10 retrieved, 0 citations, 58.1s
+  [19/30] T19: 10 retrieved, 0 citations, 57.9s
+  [20/30] T20: 10 retrieved, 0 citations, 43.7s
+  [21/30] T21: 10 retrieved, 1 citations, 53.3s
+  [22/30] T22: 10 retrieved, 1 citations, 59.0s
+  [23/30] T23: 10 retrieved, 0 citations, 38.2s
+  [24/30] T24: 10 retrieved, 2 citations, 21.2s
+  [25/30] T25: 10 retrieved, 0 citations, 58.0s
+  [26/30] T26: 10 retrieved, 0 citations, 48.6s
+  [27/30] T27: 10 retrieved, 0 citations, 57.6s
+  [28/30] T28: 10 retrieved, 0 citations, 57.4s
+  [29/30] T29: 10 retrieved, 0 citations, 57.5s
+  [30/30] T30: 10 retrieved, 5 citations, 57.4s
+
+=== ARM: dense_rerank ===
+  [1/30] T01: 10 retrieved, 0 citations, 57.2s
+  [2/30] T02: 10 retrieved, 2 citations, 17.1s
+  [3/30] T03: 10 retrieved, 1 citations, 57.7s
+  [4/30] T04: 10 retrieved, 0 citations, 44.8s
+  [5/30] T05: 10 retrieved, 0 citations, 50.2s
+  [6/30] T06: 10 retrieved, 2 citations, 16.3s
+  [7/30] T07: 10 retrieved, 0 citations, 41.7s
+  [8/30] T08: 10 retrieved, 0 citations, 56.1s
+  [9/30] T09: 10 retrieved, 0 citations, 17.7s
+  [10/30] T10: 10 retrieved, 0 citations, 30.1s
+  [11/30] T11: 10 retrieved, 0 citations, 50.4s
+  [12/30] T12: 10 retrieved, 2 citations, 35.1s
+  [13/30] T13: 10 retrieved, 0 citations, 58.0s
+  [14/30] T14: 10 retrieved, 0 citations, 57.9s
+  [15/30] T15: 10 retrieved, 2 citations, 14.9s
+  [16/30] T16: 10 retrieved, 1 citations, 58.0s
+  [17/30] T17: 10 retrieved, 0 citations, 57.6s
+  [18/30] T18: 10 retrieved, 8 citations, 57.2s
+  [19/30] T19: 10 retrieved, 0 citations, 57.7s
+  [20/30] T20: 10 retrieved, 0 citations, 57.6s
+  [21/30] T21: 10 retrieved, 0 citations, 16.0s
+  [22/30] T22: 10 retrieved, 0 citations, 12.8s
+  [23/30] T23: 10 retrieved, 11 citations, 57.8s
+  [24/30] T24: 10 retrieved, 0 citations, 46.5s
+  [25/30] T25: 10 retrieved, 1 citations, 57.8s
+  [26/30] T26: 10 retrieved, 2 citations, 12.3s
+  [27/30] T27: 10 retrieved, 2 citations, 18.2s
+  [28/30] T28: 10 retrieved, 2 citations, 17.3s
+  [29/30] T29: 10 retrieved, 2 citations, 15.3s
+  [30/30] T30: 10 retrieved, 0 citations, 53.6s

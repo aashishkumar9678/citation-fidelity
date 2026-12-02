@@ -1,0 +1,96 @@
+{
+  "run_id": "final_3b",
+  "started_utc": "2026-11-04T04:44:59.097225+00:00",
+  "elapsed_seconds": 157.9,
+  "arms": [
+    "none",
+    "bm25",
+    "dense",
+    "dense_rerank"
+  ],
+  "backend": "hf",
+  "verify_mode": "live",
+  "include_heldout": false,
+  "n_topics": 30,
+  "n_generations": 120,
+  "n_citations": 344,
+  "settings": {
+    "ROOT": "/Users/aashishkumar/Downloads/citation-fidelity",
+    "RAW_DIR": "/Users/aashishkumar/Downloads/citation-fidelity/data/raw",
+    "INTERIM_DIR": "/Users/aashishkumar/Downloads/citation-fidelity/data/interim",
+    "INDEX_DIR": "/Users/aashishkumar/Downloads/citation-fidelity/data/indexes",
+    "CACHE_DIR": "/Users/aashishkumar/Downloads/citation-fidelity/data/cache",
+    "RESULTS_DIR": "/Users/aashishkumar/Downloads/citation-fidelity/results",
+    "LABELLING_DIR": "/Users/aashishkumar/Downloads/citation-fidelity/labelling",
+    "CORPUS_JSONL": "/Users/aashishkumar/Downloads/citation-fidelity/data/interim/corpus.jsonl",
+    "CORPUS_DB": "/Users/aashishkumar/Downloads/citation-fidelity/data/interim/corpus.sqlite",
+    "TOPICS_FILE": "/Users/aashishkumar/Downloads/citation-fidelity/data/topics.json",
+    "SEED": 20260501,
+    "CORPUS_SNAPSHOT_DATE": "2026-11-02",
+    "TARGET_CORPUS_SIZE": 3000,
+    "MIN_ABSTRACT_WORDS": 50,
+    "MAX_ABSTRACT_WORDS": 600,
+    "REQUIRE_DOI": false,
+    "ARXIV_CATEGORIES": {
+      "nlp": [
+        "cs.CL"
+      ],
+      "computer_vision": [
+        "cs.CV"
+      ],
+      "information_retrieval": [
+        "cs.IR"
+      ],
+      "software_engineering": [
+        "cs.SE"
+      ],
+      "systems": [
+        "cs.DC",
+        "cs.OS",
+        "cs.AR"
+      ],
+      "hci": [
+        "cs.HC"
+      ]
+    },
+    "ARXIV_YEARS": [
+      2016,
+      2025
+    ],
+    "ARXIV_TARGETED_SHARE": 0.4,
+    "ARXIV_OVERFETCH": 1.25,
+    "ARXIV_DELAY_SECONDS": 5.0,
+    "ARXIV_RETRY_WAIT_SECONDS": 120,
+    "ARXIV_MAX_ATTEMPTS": 8,
+    "ARMS": [
+      "none",
+      "bm25",
+      "dense",
+      "dense_rerank"
+    ],
+    "RETRIEVE_K": 10,
+    "RERANK_POOL": 50,
+    "RECALL_AT_K_VALUES": [
+      5,
+      10
+    ],
+    "RECALL_TOPICS_PER_SUBFIELD": 2,
+    "EMBEDDING_MODEL": "sentence-transformers/all-MiniLM-L6-v2",
+    "RERANKER_MODEL": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "GENERATOR_MODEL": "Qwen/Qwen2.5-3B-Instruct",
+    "TEMPERATURE": 0.0,
+    "MAX_NEW_TOKENS": 1024,
+    "CITATIONS_REQUESTED": 6,
+    "NLI_MODEL": "cross-encoder/nli-deberta-v3-base",
+    "TITLE_MATCH_THRESHOLD": 87,
+    "MIN_WORDS_FOR_PARTIAL": 5,
+    "SUPPORT_THRESHOLD": 0.6,
+    "PARTIAL_THRESHOLD": 0.35,
+    "MIN_PREMISE_SENTENCE_WORDS": 4,
+    "API_DELAY_SECONDS": 0.15,
+    "API_MAX_RETRIES": 3,
+    "N_TOPICS": 30,
+    "HELDOUT_TOPICS": 5,
+    "DOUBLE_LABEL_FRACTION": 0.2
+  }
+}

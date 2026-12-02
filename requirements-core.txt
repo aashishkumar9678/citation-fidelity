@@ -1,0 +1,11 @@
+# Core requirements - small, fast, install on any machine in under a minute.
+# Enough for corpus building, BM25 retrieval, citation parsing, statistics
+# and the existence check. requirements-full.txt adds the models.
+
+pandas>=1.5
+numpy>=1.23
+requests>=2.28
+matplotlib>=3.6
+rank_bm25>=0.2.2        # lexical retrieval
+rapidfuzz>=2.13         # fuzzy title matching in the existence check
+bibtexparser>=1.4       # only needed if your library exports .bib not .csv

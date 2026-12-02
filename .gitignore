@@ -1,0 +1,18 @@
+# environments
+.venv*/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+.vscode/
+
+# secrets (API key, contact email) - copy .env.example to .env
+.env
+
+# saved API responses: rebuilt automatically on the next run
+data/cache/*
+!data/cache/.gitkeep
+
+# manual labels are personal working files
+labelling/labels_*

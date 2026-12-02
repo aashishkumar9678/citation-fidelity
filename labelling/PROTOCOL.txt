@@ -1,0 +1,33 @@
+LABELLING PROTOCOL  -  read this before you start, and do not change it later
+=============================================================================
+
+Fill in two columns for every row. Leave nothing blank; use "unsure" if you
+genuinely cannot decide, and explain in notes.
+
+exists_label     yes     the paper is real. You found it in Google Scholar,
+                         the library catalogue, OpenAlex or Crossref, and the
+                         title matches what the model wrote.
+                 no      you searched and it is not there. The model made it
+                         up, or mangled it beyond recognition.
+                 unsure  you cannot tell within about two minutes of looking.
+
+supports_label   yes     the paper genuinely backs the claim in the sentence.
+                 partial the paper is on the right topic and partly backs it,
+                         but the claim overstates or twists what it says.
+                 no      the paper is real but does not support this claim.
+                 n/a     leave this when exists_label is "no" -- an invented
+                         paper cannot support anything.
+                 unsure  you cannot tell from the abstract.
+
+RULES THAT STOP THE TWO OF YOU DRIFTING APART
+  1. Judge support from the ABSTRACT only. Our system only ever sees the
+     abstract, so labelling from the full text would hold the system to a
+     standard it was never given the information to meet.
+  2. A right paper with the wrong year is still exists=yes. Note the year in
+     notes; year errors are counted separately.
+  3. Do not search for a better paper that WOULD support the claim. You are
+     judging the citation the model produced, not the claim itself.
+  4. Spend at most two minutes per row. Mark unsure and move on. A consistent
+     two-minute rule beats an inconsistent thorough one.
+  5. Do NOT discuss the overlapping rows with your partner until both of you
+     have finished. Discussing them first destroys the agreement statistic.

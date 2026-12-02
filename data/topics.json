@@ -1,0 +1,182 @@
+[
+  {
+    "topic_id": "T01",
+    "topic": "contrastive learning for sentence embeddings",
+    "subfield": "nlp",
+    "heldout": false
+  },
+  {
+    "topic_id": "T02",
+    "topic": "parameter-efficient fine-tuning of language models",
+    "subfield": "nlp",
+    "heldout": false
+  },
+  {
+    "topic_id": "T03",
+    "topic": "evaluation of factual consistency in summarisation",
+    "subfield": "nlp",
+    "heldout": false
+  },
+  {
+    "topic_id": "T04",
+    "topic": "cross-lingual transfer in low-resource machine translation",
+    "subfield": "nlp",
+    "heldout": false
+  },
+  {
+    "topic_id": "T05",
+    "topic": "instruction tuning and its effect on generalisation",
+    "subfield": "nlp",
+    "heldout": true
+  },
+  {
+    "topic_id": "T06",
+    "topic": "vision transformers for image classification",
+    "subfield": "computer_vision",
+    "heldout": false
+  },
+  {
+    "topic_id": "T07",
+    "topic": "self-supervised pretraining for visual representations",
+    "subfield": "computer_vision",
+    "heldout": false
+  },
+  {
+    "topic_id": "T08",
+    "topic": "domain adaptation for semantic segmentation",
+    "subfield": "computer_vision",
+    "heldout": false
+  },
+  {
+    "topic_id": "T09",
+    "topic": "neural radiance fields for novel view synthesis",
+    "subfield": "computer_vision",
+    "heldout": false
+  },
+  {
+    "topic_id": "T10",
+    "topic": "robustness of object detectors to distribution shift",
+    "subfield": "computer_vision",
+    "heldout": true
+  },
+  {
+    "topic_id": "T11",
+    "topic": "dense passage retrieval for open-domain question answering",
+    "subfield": "information_retrieval",
+    "heldout": false
+  },
+  {
+    "topic_id": "T12",
+    "topic": "learned sparse representations for first-stage ranking",
+    "subfield": "information_retrieval",
+    "heldout": false
+  },
+  {
+    "topic_id": "T13",
+    "topic": "cross-encoder reranking in neural search pipelines",
+    "subfield": "information_retrieval",
+    "heldout": false
+  },
+  {
+    "topic_id": "T14",
+    "topic": "evaluation methodology for retrieval-augmented generation",
+    "subfield": "information_retrieval",
+    "heldout": false
+  },
+  {
+    "topic_id": "T15",
+    "topic": "query expansion using large language models",
+    "subfield": "information_retrieval",
+    "heldout": true
+  },
+  {
+    "topic_id": "T16",
+    "topic": "automated program repair using neural models",
+    "subfield": "software_engineering",
+    "heldout": false
+  },
+  {
+    "topic_id": "T17",
+    "topic": "static analysis for detecting security vulnerabilities",
+    "subfield": "software_engineering",
+    "heldout": false
+  },
+  {
+    "topic_id": "T18",
+    "topic": "flaky test detection in continuous integration",
+    "subfield": "software_engineering",
+    "heldout": false
+  },
+  {
+    "topic_id": "T19",
+    "topic": "code review automation with machine learning",
+    "subfield": "software_engineering",
+    "heldout": false
+  },
+  {
+    "topic_id": "T20",
+    "topic": "technical debt measurement in large codebases",
+    "subfield": "software_engineering",
+    "heldout": true
+  },
+  {
+    "topic_id": "T21",
+    "topic": "serverless computing cold start latency",
+    "subfield": "systems",
+    "heldout": false
+  },
+  {
+    "topic_id": "T22",
+    "topic": "memory disaggregation in datacentre architectures",
+    "subfield": "systems",
+    "heldout": false
+  },
+  {
+    "topic_id": "T23",
+    "topic": "consensus protocols for geo-distributed databases",
+    "subfield": "systems",
+    "heldout": false
+  },
+  {
+    "topic_id": "T24",
+    "topic": "scheduling for heterogeneous accelerator clusters",
+    "subfield": "systems",
+    "heldout": false
+  },
+  {
+    "topic_id": "T25",
+    "topic": "energy-efficient inference serving at scale",
+    "subfield": "systems",
+    "heldout": true
+  },
+  {
+    "topic_id": "T26",
+    "topic": "explainable AI interfaces for clinical decision support",
+    "subfield": "hci",
+    "heldout": false
+  },
+  {
+    "topic_id": "T27",
+    "topic": "accessibility of conversational agents for older adults",
+    "subfield": "hci",
+    "heldout": false
+  },
+  {
+    "topic_id": "T28",
+    "topic": "trust calibration in human-AI collaboration",
+    "subfield": "hci",
+    "heldout": false
+  },
+  {
+    "topic_id": "T29",
+    "topic": "participatory design methods for algorithmic systems",
+    "subfield": "hci",
+    "heldout": false
+  },
+  {
+    "topic_id": "T30",
+    "topic": "cognitive load in augmented reality interfaces",
+    "subfield": "hci",
+    "heldout": false
+  }
+]
