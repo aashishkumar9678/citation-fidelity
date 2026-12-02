@@ -10,9 +10,8 @@ __pycache__/
 # secrets (API key, contact email) - copy .env.example to .env
 .env
 
-# saved API responses: rebuilt automatically on the next run
-data/cache/*
-!data/cache/.gitkeep
+# data/cache/ (saved OpenAlex/Crossref responses) IS committed, so both runs
+# can be re-verified with no API access. It holds no keys or emails.
 
 # manual labels are personal working files
 labelling/labels_*

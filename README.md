@@ -26,6 +26,15 @@ You do not need to download or build anything to look at the results:
 - `data/`: the 3,000-paper corpus, the raw arXiv files and both search indexes
 - `results/final_3b/` and `results/final_1_5b/`: the two finished runs
 - `results/dashboard.html`: open it in any browser to see every chart and citation
+- `data/cache/`: every OpenAlex and Crossref answer the two runs needed
+
+**Do I need an OpenAlex key?** Not to view, analyse or re-verify the two
+finished runs: re-verifying them reads every lookup from `data/cache/` and
+gives identical results with no internet access to OpenAlex or Crossref
+(tested with the network blocked). A key is only needed for a **new**
+generation run, whose citations will include papers not yet in the cache.
+Models still download once from Hugging Face (no account needed): about 1 GB
+for verification, and the Qwen model (3 to 6 GB) only if you generate.
 
 Everything below runs the same way on **Windows, macOS and Linux**. Where a
 command differs, both versions are shown.
@@ -106,9 +115,9 @@ for a run, set `CITFID_DEVICE` to `cpu`, `cuda` or `mps`:
 
 ### 4. Add your OpenAlex API key
 
-OpenAlex gives requests without a key only a small daily budget shared by
-everyone on the same network, and citations it cannot look up are left
-unchecked. Get a free key at https://help.openalex.org/api/authentication/,
+Only needed for new generation runs (see above). OpenAlex gives requests
+without a key only a small daily budget shared by everyone on the same network,
+and citations it cannot look up are left unchecked. Get a free key at https://help.openalex.org/api/authentication/,
 then create `.env` from the template:
 
 ```
@@ -262,7 +271,7 @@ data/topics.json              the 30 topics, 5 held out
 data/raw/                     arXiv records, one CSV per subfield
 data/interim/                 the 3,000-paper corpus
 data/indexes/                 BM25 and dense indexes
-data/cache/                   saved API responses, so reruns cost nothing (not in git)
+data/cache/                   saved API responses; re-verifying the runs needs no API
 results/                      final runs and dashboard.html
 labelling/PROTOCOL.txt        rules for manual labelling
 ```
