@@ -50,7 +50,7 @@ everything else runs on a normal laptop.
 ### 2. Get the code
 
 ```
-git clone https://github.com/<your-username>/citation-fidelity.git
+git clone https://github.com/aashishkumar9678/citation-fidelity.git
 cd citation-fidelity
 ```
 
